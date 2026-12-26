@@ -1,0 +1,72 @@
+{
+  "centro": {
+    "lat": -29.711,
+    "lng": -53.715,
+    "zoom": 14
+  },
+  "categorias": [
+    { "id": "feira", "nome": "Feiras", "emoji": "🧺", "cor": "#e07a1f" },
+    { "id": "gastronomia", "nome": "Gastronomia", "emoji": "🍽️", "cor": "#d9485f" },
+    { "id": "cafe", "nome": "Cafés & Padarias", "emoji": "☕", "cor": "#8a5a2b" },
+    { "id": "comercio", "nome": "Comércio & Serviços", "emoji": "🛍️", "cor": "#2f6fb3" },
+    { "id": "cultura", "nome": "Cultura & Lazer", "emoji": "🎭", "cor": "#7c4bb8" },
+    { "id": "educacao", "nome": "Educação", "emoji": "🎓", "cor": "#0e8f9e" }
+  ],
+  "locais": [
+    {
+      "id": "ufsm",
+      "nome": "UFSM — Campus Camobi",
+      "categoria": "educacao",
+      "descricao": "Campus principal da Universidade Federal de Santa Maria, no coração do Camobi.",
+      "endereco": "Av. Roraima, 1000 — Camobi",
+      "horario": "Campus aberto diariamente",
+      "lat": -29.7232,
+      "lng": -53.7204,
+      "links": { "site": "https://www.ufsm.br" }
+    },
+    {
+      "id": "feira-produtor-exemplo",
+      "nome": "Feira do Produtor (exemplo)",
+      "categoria": "feira",
+      "descricao": "🛠️ Exemplo de registro — substitua pelos dados reais da feira: local, dias e horários.",
+      "endereco": "Endereço da feira",
+      "horario": "Sábados · 7h–13h",
+      "lat": -29.708,
+      "lng": -53.725,
+      "links": {}
+    },
+    {
+      "id": "restaurante-exemplo",
+      "nome": "Restaurante do Bairro (exemplo)",
+      "categoria": "gastronomia",
+      "descricao": "🛠️ Exemplo de registro — adicione aqui um restaurante, churrascaria ou lancheria diferenciada.",
+      "endereco": "Endereço do restaurante",
+      "horario": "Ter–Dom · 11h–23h",
+      "lat": -29.705,
+      "lng": -53.718,
+      "links": {}
+    },
+    {
+      "id": "padaria-exemplo",
+      "nome": "Padaria Camobi (exemplo)",
+      "categoria": "cafe",
+      "descricao": "🛠️ Exemplo de registro — cadastre cafés, padarias e confeitarias que valem a visita.",
+      "endereco": "Endereço da padaria",
+      "horario": "Todos os dias · 6h–20h",
+      "lat": -29.699,
+      "lng": -53.715,
+      "links": {}
+    },
+    {
+      "id": "praca-exemplo",
+      "nome": "Praça Central (exemplo)",
+      "categoria": "cultura",
+      "descricao": "🛠️ Exemplo de registro — marque praças, parques e pontos de lazer do distrito.",
+      "endereco": "Localização da praça",
+      "horario": "Aberto 24h",
+      "lat": -29.702,
+      "lng": -53.721,
+      "links": {}
+    }
+  ]
+}
