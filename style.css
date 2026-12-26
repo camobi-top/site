@@ -436,6 +436,13 @@ body {
 
 .popup .links a:hover { background: #d6ecdf; }
 
+.popup .corrigir {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+
 /* ---------- Formulário de sugestão ---------- */
 .form-sugestao label {
   display: block;

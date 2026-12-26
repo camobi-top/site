@@ -1,0 +1,58 @@
+name: Transformar sugestão em Pull Request
+
+on:
+  issues:
+    types: [opened, edited, reopened]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: sugestao-${{ github.event.issue.number }}
+
+jobs:
+  abrir-pr:
+    if: startsWith(github.event.issue.title, '[lugar]') && github.event.issue.state == 'open'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NUMERO: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      # O texto da issue não é confiável: o script o lê do arquivo do evento,
+      # sem nunca passar pelo shell.
+      - name: Aplicar a sugestão ao dados.json
+        id: aplicar
+        run: python3 scripts/aplicar_sugestao.py "$GITHUB_EVENT_PATH" "$RUNNER_TEMP"
+
+      - name: Explicar o problema na issue
+        if: failure() && steps.aplicar.outcome == 'failure'
+        run: |
+          if [ -s "$RUNNER_TEMP/erro.md" ]; then
+            gh issue comment "$NUMERO" --body-file "$RUNNER_TEMP/erro.md"
+          fi
+
+      - name: Abrir ou atualizar o Pull Request
+        run: |
+          if git diff --quiet -- dados.json; then
+            echo "Nenhuma mudança em relação ao mapa atual."
+            exit 0
+          fi
+          ramo="sugestao/issue-$NUMERO"
+          titulo="$(cat "$RUNNER_TEMP/titulo.txt")"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$ramo"
+          git add dados.json
+          git commit -F "$RUNNER_TEMP/titulo.txt"
+          git push --force origin "$ramo"
+          if [ -n "$(gh pr list --head "$ramo" --state open --json number --jq '.[].number')" ]; then
+            gh pr edit "$ramo" --title "$titulo" --body-file "$RUNNER_TEMP/corpo.md"
+          else
+            gh pr create --base main --head "$ramo" --title "$titulo" --body-file "$RUNNER_TEMP/corpo.md"
+          fi

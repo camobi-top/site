@@ -1,0 +1,62 @@
+name: Sugerir ou corrigir um lugar
+description: Proponha um lugar novo no mapa de Camobi ou corrija um que já existe.
+title: "[lugar] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ao enviar, um robô abre um Pull Request com a mudança para revisão.
+        O jeito mais fácil de preencher é pelo botão **Sugerir lugar** no mapa.
+  - type: input
+    id: nome
+    attributes:
+      label: Nome
+    validations:
+      required: true
+  - type: input
+    id: categoria
+    attributes:
+      label: Categoria
+      description: "Uma destas: feira, gastronomia, cafe, comercio, cultura, educacao"
+    validations:
+      required: true
+  - type: input
+    id: coordenadas
+    attributes:
+      label: Coordenadas
+      description: Latitude e longitude, separadas por vírgula
+      placeholder: "-29.702000, -53.722000"
+    validations:
+      required: true
+  - type: textarea
+    id: descricao
+    attributes:
+      label: Descrição
+  - type: input
+    id: endereco
+    attributes:
+      label: Endereço
+  - type: input
+    id: horario
+    attributes:
+      label: Horário
+  - type: input
+    id: site
+    attributes:
+      label: Site
+      placeholder: https://
+  - type: input
+    id: instagram
+    attributes:
+      label: Instagram
+      placeholder: https://instagram.com/...
+  - type: input
+    id: whatsapp
+    attributes:
+      label: WhatsApp
+      placeholder: https://wa.me/55...
+  - type: input
+    id: corrigir
+    attributes:
+      label: ID do lugar a corrigir
+      description: Deixe vazio para um lugar novo. Em correções, o mapa preenche sozinho.

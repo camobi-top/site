@@ -13,9 +13,17 @@ estilo GTA** do campus da UFSM. Site 100% estático, publicado no **GitHub Pages
 
 ## ➕ Sugerir um lugar pelo mapa
 
-No site, clique em **Sugerir lugar**, toque no ponto do mapa e preencha o formulário. Ele abre
-uma *issue* já preenchida no GitHub (é preciso ter conta). Para aprovar, um mantenedor copia o
-bloco JSON da issue para a lista `locais` do `dados.json`.
+1. No site, clique em **Sugerir lugar** e toque no ponto do mapa. Para corrigir um lugar que já
+   existe, abra o pino e clique em **Sugerir correção**.
+2. O GitHub abre um formulário já preenchido (é preciso ter conta).
+3. Ao enviar, uma [Action](.github/workflows/sugestao.yml) valida os dados e abre um Pull Request.
+4. Um mantenedor revisa e faz o merge, que publica o site.
+
+Se o Pull Request ficar com conflito, edite a issue: a Action refaz a mudança sobre a `main` atual.
+
+A Action precisa da opção **Settings → Actions → General → Allow GitHub Actions to create and
+approve pull requests**. Ao criar uma categoria nova, atualize também a lista em
+[`lugar.yml`](.github/ISSUE_TEMPLATE/lugar.yml).
 
 ## 🧭 Atualizar o mapa base
 
@@ -113,7 +121,8 @@ python3 scripts/fetch_ufsm.py
 │   └── ufsm.json         # Prédios/ruas reais (OpenStreetMap)
 ├── scripts/
 │   ├── fetch_ufsm.py     # Regenera jogo/ufsm.json
-│   └── fetch_ibge.py     # Regenera mapa/ (limite e ruas do IBGE)
+│   ├── fetch_ibge.py     # Regenera mapa/ (limite e ruas do IBGE)
+│   └── aplicar_sugestao.py  # Aplica a sugestão de uma issue ao dados.json
 └── .github/workflows/    # Deploy automático no GitHub Pages
 ```
 

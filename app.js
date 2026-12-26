@@ -218,7 +218,8 @@
 
       form.addEventListener("submit", (ev) => {
         ev.preventDefault();
-        window.open(linkDaSugestao(new FormData(form), e.latlng), "_blank", "noopener");
+        const local = { ...Object.fromEntries(new FormData(form)), ...e.latlng };
+        window.open(linkDoFormulario(local), "_blank", "noopener");
         mapa.closePopup();
       });
       L.popup({ maxHeight: mapa.getSize().y - 50 }).setLatLng(e.latlng).setContent(form).openOn(mapa);
@@ -229,31 +230,22 @@
     );
   }
 
-  function linkDaSugestao(campos, posicao) {
-    const valor = (chave) => String(campos.get(chave) || "").trim();
-    const local = {
-      id: valor("nome")
-        .normalize("NFD")
-        .replace(/\p{M}/gu, "")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, ""),
-      nome: valor("nome"),
-      categoria: valor("categoria"),
-      descricao: valor("descricao"),
-      endereco: valor("endereco"),
-      horario: valor("horario"),
-      lat: Number(posicao.lat.toFixed(6)),
-      lng: Number(posicao.lng.toFixed(6)),
-      links: {},
+  // Abre o formulário .github/ISSUE_TEMPLATE/lugar.yml já preenchido.
+  function linkDoFormulario(local, corrigir) {
+    const campos = {
+      template: "lugar.yml",
+      title: "[lugar] " + local.nome,
+      nome: local.nome,
+      categoria: local.categoria,
+      coordenadas: local.lat.toFixed(6) + ", " + local.lng.toFixed(6),
+      descricao: local.descricao,
+      endereco: local.endereco,
+      horario: local.horario,
+      ...local.links,
+      corrigir,
     };
-    const corpo =
-      "Sugestão enviada pelo mapa. Para aprovar, copie o bloco para a lista `locais` do `dados.json`.\n\n" +
-      "```json\n" + JSON.stringify(local, null, 2) + "\n```\n";
-    return (
-      REPOSITORIO + "/issues/new?" +
-      new URLSearchParams({ title: "Novo lugar: " + local.nome, body: corpo })
-    );
+    const preenchidos = Object.entries(campos).filter(([, valor]) => valor);
+    return REPOSITORIO + "/issues/new?" + new URLSearchParams(preenchidos);
   }
 
   function montarFiltros() {
@@ -361,6 +353,7 @@
       html += "</div>";
     }
 
+    html += `<a class="corrigir" href="${escapeAttr(linkDoFormulario(local, local.id))}" target="_blank" rel="noopener">Sugerir correção</a>`;
     html += "</div>";
     return html;
   }
