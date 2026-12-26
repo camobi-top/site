@@ -70,6 +70,18 @@
       "lat": -29.702,
       "lng": -53.721,
       "links": {}
+    },
+    {
+      "id": "teste-automatico-ignorar",
+      "nome": "TESTE automático (ignorar)",
+      "categoria": "cooperativa",
+      "descricao": "Teste do fluxo de sugestões",
+      "endereco": "",
+      "horario": "",
+      "lat": -29.712,
+      "lng": -53.716,
+      "links": {},
+      "produtos": ["mel", "queijo colonial"]
     }
   ]
 }
