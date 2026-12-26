@@ -18,11 +18,13 @@ CAMPOS = {  # título no formulário -> (chave, tamanho máximo)
     "Categoria": ("categoria", 30),
     "Coordenadas": ("coordenadas", 60),
     "Descrição": ("descricao", 300),
+    "Produtos": ("produtos", 500),
     "Endereço": ("endereco", 120),
     "Horário": ("horario", 80),
     "Site": ("site", 300),
     "Instagram": ("instagram", 300),
     "WhatsApp": ("whatsapp", 300),
+    "Já foi resolvido?": ("resolvido", 10),
     "ID do lugar a corrigir": ("corrigir", 100),
 }
 LAT, LNG = (-29.76, -29.67), (-53.78, -53.64)  # Camobi, com folga
@@ -80,7 +82,7 @@ def montar_local(c, dados):
         while novo_id in ids:
             novo_id, n = f"{base}-{n}", n + 1
 
-    return {
+    local = {
         "id": novo_id,
         "nome": c["nome"],
         "categoria": c["categoria"],
@@ -91,6 +93,36 @@ def montar_local(c, dados):
         "lng": lng,
         "links": links,
     }
+    produtos = [p.strip() for p in c["produtos"].split(",") if p.strip()]
+    if produtos:
+        local["produtos"] = produtos
+    return local
+
+
+def eh_alerta(categoria, dados):
+    return any(c["id"] == categoria and c.get("tipo") == "alerta" for c in dados["categorias"])
+
+
+def aplicar(c, dados, data):
+    """Muda a lista de locais e devolve (título do PR, local)."""
+    local = montar_local(c, dados)
+    if not c["corrigir"]:
+        if eh_alerta(local["categoria"], dados):
+            local["data"] = data
+        dados["locais"].append(local)
+        return f"Adiciona ao mapa: {local['nome']}", local
+
+    pos = next(i for i, x in enumerate(dados["locais"]) if x["id"] == local["id"])
+    atual = dados["locais"][pos]
+    if c["resolvido"].lower() == "sim":
+        if not eh_alerta(atual["categoria"], dados):
+            raise Invalida("Só buracos e alagamentos podem ser marcados como resolvidos.")
+        del dados["locais"][pos]
+        return f"Remove do mapa (resolvido): {atual['nome']}", atual
+
+    links = {**atual.get("links", {}), **local["links"]}
+    dados["locais"][pos] = {**atual, **local, "links": links}
+    return f"Corrige no mapa: {local['nome']}", local
 
 
 def formatar(dados):
@@ -125,7 +157,7 @@ def main():
     dados = json.loads(DADOS.read_text(encoding="utf-8"))
     try:
         campos = ler_formulario(issue["body"] or "")
-        local = montar_local(campos, dados)
+        titulo, local = aplicar(campos, dados, issue["created_at"][:10])
     except Invalida as erro:
         (saida / "erro.md").write_text(
             f"Não consegui abrir o Pull Request. {erro}\n\n"
@@ -133,17 +165,6 @@ def main():
             encoding="utf-8",
         )
         raise SystemExit(f"Sugestão inválida: {erro}")
-
-    if campos["corrigir"]:
-        dados["locais"] = [
-            {**x, **local, "links": {**x.get("links", {}), **local["links"]}}
-            if x["id"] == local["id"] else x
-            for x in dados["locais"]
-        ]
-        titulo = f"Corrige lugar: {local['nome']}"
-    else:
-        dados["locais"].append(local)
-        titulo = f"Adiciona lugar: {local['nome']}"
 
     DADOS.write_text(formatar(dados), encoding="utf-8")
     (saida / "titulo.txt").write_text(titulo + "\n", encoding="utf-8")

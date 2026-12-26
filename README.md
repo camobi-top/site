@@ -11,13 +11,18 @@ estilo GTA** do campus da UFSM. Site 100% estático, publicado no **GitHub Pages
 - **Dados**: tudo fica no arquivo [`dados.json`](dados.json) — os pontos, categorias e coordenadas.
 - **Filtros**: por categoria e busca por nome, tanto na lista lateral quanto nos pinos do mapa.
 
-## ➕ Sugerir um lugar pelo mapa
+## ➕ Contribuir pelo mapa
 
-1. No site, clique em **Sugerir lugar** e toque no ponto do mapa. Para corrigir um lugar que já
+Dá para cadastrar lugares, cooperativas e seus produtos, buracos na rua e pontos que alagam.
+
+1. No site, clique em **Adicionar ao mapa** e toque no ponto do mapa. Para corrigir um lugar que já
    existe, abra o pino e clique em **Sugerir correção**.
 2. O GitHub abre um formulário já preenchido (é preciso ter conta).
 3. Ao enviar, uma [Action](.github/workflows/sugestao.yml) valida os dados e abre um Pull Request.
 4. Um mantenedor revisa e faz o merge, que publica o site.
+
+Buracos e alagamentos são categorias com `"tipo": "alerta"` no `dados.json`: ganham a data do
+registro e o link **Já foi resolvido**, que gera um PR tirando o alerta do mapa.
 
 Se o Pull Request ficar com conflito, edite a issue: a Action refaz a mudança sobre a `main` atual.
 
@@ -41,8 +46,9 @@ Abra o [`dados.json`](dados.json) e edite a lista `locais`. Cada item tem este f
 {
   "id": "identificador-unico",
   "nome": "Nome do lugar",
-  "categoria": "feira | gastronomia | cafe | comercio | cultura | educacao",
+  "categoria": "feira | gastronomia | cafe | comercio | cultura | educacao | cooperativa | buraco | alagamento",
   "descricao": "Uma frase sobre o lugar (o que torna ele diferenciado).",
+  "produtos": ["mel", "queijo colonial"],
   "endereco": "Rua, número — bairro",
   "horario": "Dias e horários de funcionamento",
   "lat": -29.702,
@@ -55,7 +61,7 @@ Abra o [`dados.json`](dados.json) e edite a lista `locais`. Cada item tem este f
 }
 ```
 
-> 💡 **Como pegar as coordenadas (lat/lng):** use o botão **Sugerir lugar** no site e clique no
+> 💡 **Como pegar as coordenadas (lat/lng):** use o botão **Adicionar ao mapa** no site e clique no
 > ponto desejado; as coordenadas vão no texto da sugestão.
 
 As categorias disponíveis ficam no bloco `categorias` do mesmo arquivo. Para criar uma

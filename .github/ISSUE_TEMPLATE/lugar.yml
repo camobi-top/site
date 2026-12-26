@@ -1,23 +1,24 @@
-name: Sugerir ou corrigir um lugar
-description: Proponha um lugar novo no mapa de Camobi ou corrija um que já existe.
+name: Adicionar ou corrigir algo no mapa
+description: Lugares, cooperativas e seus produtos, buracos na rua e pontos que alagam em Camobi.
 title: "[lugar] "
 body:
   - type: markdown
     attributes:
       value: |
         Ao enviar, um robô abre um Pull Request com a mudança para revisão.
-        O jeito mais fácil de preencher é pelo botão **Sugerir lugar** no mapa.
+        O jeito mais fácil de preencher é pelo botão **Adicionar ao mapa** no site.
   - type: input
     id: nome
     attributes:
       label: Nome
+      description: Nome do lugar. Para buraco ou alagamento, a rua e uma referência.
     validations:
       required: true
   - type: input
     id: categoria
     attributes:
       label: Categoria
-      description: "Uma destas: feira, gastronomia, cafe, comercio, cultura, educacao"
+      description: "Uma destas: feira, gastronomia, cafe, comercio, cultura, educacao, cooperativa, buraco, alagamento"
     validations:
       required: true
   - type: input
@@ -32,6 +33,12 @@ body:
     id: descricao
     attributes:
       label: Descrição
+  - type: textarea
+    id: produtos
+    attributes:
+      label: Produtos
+      description: O que é vendido ou produzido, separado por vírgulas
+      placeholder: mel, queijo colonial, hortaliças orgânicas
   - type: input
     id: endereco
     attributes:
@@ -56,7 +63,12 @@ body:
       label: WhatsApp
       placeholder: https://wa.me/55...
   - type: input
+    id: resolvido
+    attributes:
+      label: Já foi resolvido?
+      description: Só para buraco ou alagamento já cadastrado. Escreva "sim" para tirar do mapa.
+  - type: input
     id: corrigir
     attributes:
       label: ID do lugar a corrigir
-      description: Deixe vazio para um lugar novo. Em correções, o mapa preenche sozinho.
+      description: Deixe vazio para um item novo. Em correções, o mapa preenche sozinho.

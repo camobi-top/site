@@ -33,7 +33,7 @@
         🎮 UFSM 3D
       </a>
       <button id="sugerir" class="btn-sugerir" type="button" aria-pressed="false">
-        ➕ Sugerir lugar
+        ➕ Adicionar ao mapa
       </button>
       <a class="btn-contribuir" href="https://github.com/camobi-top/site" target="_blank" rel="noopener">
         ✏️ Editar no GitHub
@@ -44,13 +44,13 @@
   <div class="layout">
     <aside class="sidebar">
       <div class="busca">
-        <input id="busca" type="search" placeholder="🔍 Buscar lugar…" autocomplete="off" />
+        <input id="busca" type="search" placeholder="🔍 Buscar lugar ou produto…" autocomplete="off" />
       </div>
 
       <div class="filtros" id="filtros" aria-label="Filtrar por categoria"></div>
 
       <div class="lista-titulo">
-        <span>Lugares</span>
+        <span>No mapa</span>
         <span class="contador" id="contador"></span>
       </div>
       <ul class="lista" id="lista"></ul>
@@ -62,7 +62,7 @@
 
     <div class="mapa-area">
       <main id="mapa" class="mapa" aria-label="Mapa do Camobi"></main>
-      <p id="aviso-sugestao" class="aviso-sugestao" role="status" hidden>Toque no mapa onde fica o lugar</p>
+      <p id="aviso-sugestao" class="aviso-sugestao" role="status" hidden>Toque no ponto exato do mapa</p>
     </div>
   </div>
 

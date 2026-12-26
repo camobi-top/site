@@ -10,7 +10,10 @@
     { "id": "cafe", "nome": "Cafés & Padarias", "emoji": "☕", "cor": "#8a5a2b" },
     { "id": "comercio", "nome": "Comércio & Serviços", "emoji": "🛍️", "cor": "#2f6fb3" },
     { "id": "cultura", "nome": "Cultura & Lazer", "emoji": "🎭", "cor": "#7c4bb8" },
-    { "id": "educacao", "nome": "Educação", "emoji": "🎓", "cor": "#0e8f9e" }
+    { "id": "educacao", "nome": "Educação", "emoji": "🎓", "cor": "#0e8f9e" },
+    { "id": "cooperativa", "nome": "Cooperativas & Produtores", "emoji": "🌱", "cor": "#4d7c0f" },
+    { "id": "buraco", "nome": "Buracos na rua", "emoji": "🕳️", "cor": "#b45309", "tipo": "alerta" },
+    { "id": "alagamento", "nome": "Alaga quando chove", "emoji": "🌧️", "cor": "#1d4ed8", "tipo": "alerta" }
   ],
   "locais": [
     {

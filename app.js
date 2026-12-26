@@ -203,22 +203,39 @@
       const form = document.createElement("form");
       form.className = "popup form-sugestao";
       form.innerHTML =
-        "<h3>Sugerir lugar</h3>" +
-        '<label>Nome<input name="nome" required maxlength="80" /></label>' +
+        "<h3>Adicionar ao mapa</h3>" +
         '<label>Categoria<select name="categoria">' +
         estado.categorias
           .map((c) => `<option value="${escapeAttr(c.id)}">${c.emoji} ${escapeHtml(c.nome)}</option>`)
           .join("") +
         "</select></label>" +
+        '<label><span class="rotulo-nome"></span><input name="nome" required maxlength="80" /></label>' +
         '<label>Descrição<textarea name="descricao" rows="2" maxlength="300"></textarea></label>' +
+        '<fieldset class="so-lugar">' +
+        '<label>Produtos, separados por vírgula<input name="produtos" maxlength="500" placeholder="mel, queijo, hortaliças" /></label>' +
         '<label>Endereço<input name="endereco" maxlength="120" /></label>' +
         '<label>Horário<input name="horario" maxlength="80" /></label>' +
+        "</fieldset>" +
         '<button type="submit">Continuar no GitHub</button>' +
         "<small>Abre uma sugestão pública para revisão. Precisa de conta no GitHub.</small>";
 
+      // Buracos e alagamentos não têm produtos, endereço nem horário.
+      const ajustarCampos = () => {
+        const cat = estado.categorias.find((c) => c.id === form.elements.categoria.value);
+        const alerta = cat.tipo === "alerta";
+        const soLugar = form.querySelector(".so-lugar");
+        soLugar.hidden = soLugar.disabled = alerta; // desativado não entra no FormData
+        form.querySelector(".rotulo-nome").textContent = alerta
+          ? "Rua e ponto de referência"
+          : "Nome";
+      };
+      form.elements.categoria.addEventListener("change", ajustarCampos);
+      ajustarCampos();
+
       form.addEventListener("submit", (ev) => {
         ev.preventDefault();
-        const local = { ...Object.fromEntries(new FormData(form)), ...e.latlng };
+        const campos = Object.fromEntries(new FormData(form));
+        const local = { ...campos, produtos: [campos.produtos || ""], ...e.latlng };
         window.open(linkDoFormulario(local), "_blank", "noopener");
         mapa.closePopup();
       });
@@ -231,7 +248,7 @@
   }
 
   // Abre o formulário .github/ISSUE_TEMPLATE/lugar.yml já preenchido.
-  function linkDoFormulario(local, corrigir) {
+  function linkDoFormulario(local, corrigir, resolvido) {
     const campos = {
       template: "lugar.yml",
       title: "[lugar] " + local.nome,
@@ -239,10 +256,12 @@
       categoria: local.categoria,
       coordenadas: local.lat.toFixed(6) + ", " + local.lng.toFixed(6),
       descricao: local.descricao,
+      produtos: (local.produtos || []).join(", "),
       endereco: local.endereco,
       horario: local.horario,
       ...local.links,
       corrigir,
+      resolvido,
     };
     const preenchidos = Object.entries(campos).filter(([, valor]) => valor);
     return REPOSITORIO + "/issues/new?" + new URLSearchParams(preenchidos);
@@ -287,7 +306,7 @@
   function icone(categoria, emoji) {
     return L.divIcon({
       className: "pin-wrap",
-      html: `<div class="pin" style="--cor:${categoria.cor}"><span>${emoji}</span></div>`,
+      html: `<div class="pin ${categoria.tipo === "alerta" ? "pin-alerta" : ""}" style="--cor:${categoria.cor}"><span>${emoji}</span></div>`,
       iconSize: [34, 34],
       iconAnchor: [17, 30],
       popupAnchor: [0, -28],
@@ -329,6 +348,18 @@
       html += `<p class="desc">${escapeHtml(local.descricao)}</p>`;
     }
 
+    if (local.produtos && local.produtos.length) {
+      html +=
+        '<ul class="produtos" aria-label="Produtos">' +
+        local.produtos.map((p) => `<li>${escapeHtml(p)}</li>`).join("") +
+        "</ul>";
+    }
+
+    if (cat.tipo === "alerta" && local.data) {
+      const data = local.data.split("-").reverse().join("/");
+      html += `<div class="linha"><span class="icone">🗓️</span><span>Registrado em ${escapeHtml(data)}</span></div>`;
+    }
+
     if (local.endereco) {
       html += `<div class="linha"><span class="icone">📍</span><span>${escapeHtml(local.endereco)}</span></div>`;
     }
@@ -354,6 +385,9 @@
     }
 
     html += `<a class="corrigir" href="${escapeAttr(linkDoFormulario(local, local.id))}" target="_blank" rel="noopener">Sugerir correção</a>`;
+    if (cat.tipo === "alerta") {
+      html += `<a class="corrigir" href="${escapeAttr(linkDoFormulario(local, local.id, "sim"))}" target="_blank" rel="noopener">Já foi resolvido</a>`;
+    }
     html += "</div>";
     return html;
   }
@@ -415,7 +449,9 @@
     if (!estado.categoriasAtivas.has(local.categoria)) return false;
 
     if (estado.busca) {
-      const alvo = (local.nome + " " + (local.descricao || "")).toLowerCase();
+      const alvo = [local.nome, local.descricao, ...(local.produtos || [])]
+        .join(" ")
+        .toLowerCase();
       if (!alvo.includes(estado.busca)) return false;
     }
     return true;
@@ -428,7 +464,7 @@
     // Contador
     const total = estado.locais.filter((l) => localVisivel(l)).length;
     document.getElementById("contador").textContent = `${total} ${
-      total === 1 ? "lugar" : "lugares"
+      total === 1 ? "registro" : "registros"
     }`;
 
     // Marcadores no mapa
